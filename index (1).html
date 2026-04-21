@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Memory Click Challenge</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #111;
+      color: white;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #game {
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      gap: 10px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .card {
+      width: 80px;
+      height: 80px;
+      background: #444;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .active {
+      background: #00c853;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      background: #ff5722;
+      color: white;
+      font-size: 16px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🧠 Memory Click Challenge</h1>
+<p>Remember the order and click!</p>
+
+<div id="game"></div>
+
+<div id="status"></div>
+<button onclick="startGame()">Start Game</button>
+
+<script>
+let sequence = [];
+let playerIndex = 0;
+let cards = [];
+
+function createBoard() {
+  const game = document.getElementById("game");
+  game.innerHTML = "";
+  cards = [];
+
+  for (let i = 0; i < 16; i++) {
+    let div = document.createElement("div");
+    div.classList.add("card");
+    div.dataset.index = i;
+    div.onclick = () => handleClick(i);
+    game.appendChild(div);
+    cards.push(div);
+  }
+}
+
+function startGame() {
+  sequence = [];
+  playerIndex = 0;
+  document.getElementById("status").innerText = "Watch carefully...";
+  nextRound();
+}
+
+function nextRound() {
+  playerIndex = 0;
+  let next = Math.floor(Math.random() * 16);
+  sequence.push(next);
+  showSequence();
+}
+
+function showSequence() {
+  let i = 0;
+  let interval = setInterval(() => {
+    if (i > 0) cards[sequence[i - 1]].classList.remove("active");
+
+    if (i === sequence.length) {
+      clearInterval(interval);
+      document.getElementById("status").innerText = "Your turn!";
+      return;
+    }
+
+    cards[sequence[i]].classList.add("active");
+    i++;
+  }, 600);
+}
+
+function handleClick(index) {
+  if (sequence[playerIndex] === index) {
+    playerIndex++;
+    if (playerIndex === sequence.length) {
+      document.getElementById("status").innerText = "Correct! Next round...";
+      setTimeout(nextRound, 1000);
+    }
+  } else {
+    document.getElementById("status").innerText = "❌ Game Over!";
+  }
+}
+
+createBoard();
+</script>
+
+</body>
+</html>
